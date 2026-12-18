@@ -1,0 +1,15 @@
+# Architecture
+
+Acquisition → normalization → surface calibration → contact/motion recognition → key/mouse state → Android delivery. Portable Rust owns geometry and state. Kotlin owns permissions, IME lifecycle, user controls and optional accessibility delivery.
+
+Tracking frames must be monotonic and identify coordinate space, handedness, valid joints and whether positions are metric. Optional confidence is unknown when absent. Loss must release held input immediately; service watchdog must run even if acquisition stops. Provider changes, recalibration, mode switches and pause release all state. Never replay recorded input into another application automatically.
+
+The initial engine uses calibrated tip height, descending velocity, fresh hover arming, debounce, confidence gating and coherent multi-finger jump suppression. It does not yet model palm-relative articulation or contact stops. It is a testable baseline, not robust recognition under vibration. True simultaneous finger taps can be rejected by the conservative four-finger motion guard; this needs hardware evaluation. Layout is currently a rectangular US development map with repeated space and shift slots, not a polished physical staggered QWERTY fit.
+
+Desk/tray is mandatory. Surface calibration establishes origin/right/away and upward normal. Recalibrate after the user or surface moves. Automatic moving-table compensation, home-row inference and per-finger offsets remain future work. World-space tracking alone is insufficient on a moving vehicle.
+
+Keyboard and mouse modes are explicit; accidental gesture activation is avoided while a safe activation gesture remains under investigation. Mouse mode uses right index relative displacement and tap/hold button events. Android accessibility gestures can provide touch interactions, not a hardware cursor with right/middle-button or desktop hover semantics. True system-wide mouse event injection is not implemented. Continuous Android drag needs continued strokes and cancellation verification.
+
+IME InputConnection supports focused editors; apps decide how raw keys and modifiers are handled. It cannot promise system-global shortcuts or work in every terminal. See [Android IME guide](https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method) and [AccessibilityService](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService). Background Camera2 use would require OS-appropriate foreground-service declarations and user-visible start/stop; do not assume being an IME/accessibility service grants camera access.
+
+The current C ABI exposes owned Rust handles, frame processing, mode/pause/watchdog and event strings. An optional C JNI/Kotlin wrapper is implemented but uncompiled here. Android acquisition worker, notification pause, engine settings UI, optional visual keyboard overlay and offline sample recording are outstanding. The diagnostic build intentionally exposes no exported frame-injection endpoint and requests no Internet access.
