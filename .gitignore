@@ -1,0 +1,15 @@
+/target/
+*.zip
+*.aar
+*.apk
+*.so
+*.jar
+/sdk/
+/vendor/
+.local/
+.gradle/
+**/build/
+local.properties
+__pycache__/
+*.csv
+device-diagnostics.txt

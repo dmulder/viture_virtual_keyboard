@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(surface_bridge C)
+add_library(surface_input SHARED IMPORTED)
+set_target_properties(surface_input PROPERTIES IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/../jniLibs/${ANDROID_ABI}/libsurface_input.so")
+add_library(surface_bridge SHARED bridge.c)
+target_link_libraries(surface_bridge surface_input)
